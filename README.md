@@ -28,6 +28,11 @@ sensible production quantity for each day and each product.
    over-producing. This is the waste-vs-availability trade-off, made explicit.
 6. **Exports** a clean Excel report with charts.
 
+![Sales history, forecast and recommended production](chart_forecast.png)
+
+The blue line is past sales; orange is the demand forecast; the green dashed
+line is the recommended amount to bake (forecast + safety buffer).
+
 ## Does it work?
 
 Measured with a 4-fold rolling backtest (each fold forecasts 7 days it has
@@ -41,7 +46,18 @@ never seen):
 The model beats a naive baseline while staying simple and explainable. On a
 short, noisy single-shop dataset, ~15% average error is a solid, usable result.
 
+![Backtest: model vs. actual](chart_backtest.png)
+
+### The weekly pattern it picks up
+
+![Average items sold by day of week](chart_weekday.png)
+
+Saturday is the clear peak — about double a typical weekday. The plan bakes
+accordingly.
+
 ## Output
+
+![Production plan table](chart_plan_table.png)
 
 `Bakery_Production_Plan.xlsx` — 5 tabs:
 
