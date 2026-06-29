@@ -1,0 +1,8 @@
+pandas
+numpy
+statsmodels
+scipy
+openpyxl
+matplotlib
+streamlit
+altair

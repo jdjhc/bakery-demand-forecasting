@@ -67,10 +67,25 @@ accordingly.
 - **Daily History** — full cleaned daily series
 - **Model Accuracy** — backtest chart + product mix
 
-## Run it
+## Interactive dashboard
+
+There's also a live, point-and-click version (`app.py`). Move the **service
+level**, **horizon**, and **product** controls and the forecast and production
+plan update instantly — handy for "what if we accept a bit more risk to cut
+waste?" conversations with the business.
 
 ```bash
-pip install pandas numpy statsmodels scipy openpyxl matplotlib
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Deploy it free in a few clicks via [Streamlit Community Cloud](https://share.streamlit.io)
+(point it at this repo and `app.py`).
+
+## Run the batch report
+
+```bash
+pip install -r requirements.txt
 python forecast_bakery.py
 ```
 
