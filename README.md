@@ -1,0 +1,71 @@
+# Bakery Production Planning — Demand Forecasting
+
+Turning a bakery's historical point-of-sale data into a simple, daily
+**"how much should we bake?"** recommendation — to cut waste and avoid running out.
+
+> Built as a working prototype: take messy sales data → clean it → find the
+> patterns → forecast demand → output a production plan a shop can actually use.
+
+## The problem
+
+A bakery sells fresh product daily. Bake too much → waste. Bake too little →
+empty shelves and lost sales. The goal is to use past sales to recommend a
+sensible production quantity for each day and each product.
+
+## What this does
+
+1. **Loads & cleans** real POS transactions (~20,500 line items, 9,465
+   transactions, Oct 2016 – Apr 2017).
+2. **Aggregates** to daily sales — total and per product — and fills the 3
+   holiday-closure days (Christmas, Boxing Day, 2 Jan).
+3. **Finds the patterns**: Saturday is the clear peak (~200 items vs ~100 on
+   weekdays); mild upward trend.
+4. **Forecasts** the next 14 days with **Holt-Winters exponential smoothing**
+   (weekly seasonality). The script auto-selects the best configuration using a
+   **4-fold rolling backtest**.
+5. **Converts forecast → production target** by adding a **service-level buffer**
+   (default 80%): bake slightly above the forecast so we rarely run out, without
+   over-producing. This is the waste-vs-availability trade-off, made explicit.
+6. **Exports** a clean Excel report with charts.
+
+## Does it work?
+
+Measured with a 4-fold rolling backtest (each fold forecasts 7 days it has
+never seen):
+
+| Model | MAPE (lower = better) |
+|---|---|
+| Day-of-week average (simple baseline) | 16.1% |
+| **Holt-Winters (this tool)** | **15.2%** |
+
+The model beats a naive baseline while staying simple and explainable. On a
+short, noisy single-shop dataset, ~15% average error is a solid, usable result.
+
+## Output
+
+`Bakery_Production_Plan.xlsx` — 5 tabs:
+
+- **Summary** — data overview, accuracy, production policy, headline chart
+- **Production Plan** — the deliverable: per-day, per-product "bake this many"
+- **Weekday Pattern** — average sales by day of week
+- **Daily History** — full cleaned daily series
+- **Model Accuracy** — backtest chart + product mix
+
+## Run it
+
+```bash
+pip install pandas numpy statsmodels scipy openpyxl matplotlib
+python forecast_bakery.py
+```
+
+Swap in any other POS export by pointing `DATA_FILE` at it (same columns).
+Tune `SERVICE_LEVEL`, `HORIZON`, and `BAKERY_ITEMS` at the top of the script.
+
+## Tech
+
+Python · pandas · statsmodels (Holt-Winters) · scipy · matplotlib · openpyxl
+
+## Note on data
+
+Dataset: "The Bread Basket" — a real bakery's transaction log (public, Kaggle).
+Used here purely to demonstrate the method end-to-end.
